@@ -23,15 +23,20 @@ typedef enum Pieces piece;
 
 void printBoard(piece board[8][8]) {
     for (int i = 0; i < 8; i++) {
+        printf("%d ", 8 - i);
         for (int j = 0; j < 8; j++) {
             printf(" %s ", visual[board[i][j]]);
         }
         printf("\n");
     }
+    printf("  "); // 2 whitespaces to fill the bottom left blank space of between the row and column numeration
+    for (char c = 'a'; c <= 'h'; c++) {
+        printf(" %c ", c);
+    }
+    printf("\n\n");
 }
 
 void initBoard(piece board[8][8]) {
-    // for conversion into chess notation: ['8' - row][column - 'a']
     piece start[8][8] = {{Brook, Bknight, Bbishop, Bqueen, Bking, Bbishop, Bknight, Brook},
                          {Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn},
                          {empty, empty, empty, empty, empty, empty, empty, empty},
@@ -49,6 +54,7 @@ void initBoard(piece board[8][8]) {
 }
 
 void movePiece(piece board[8][8], const char *from, const char *to) {
+    // for conversion into chess notation: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
     int column_from = from[0] - 'a';
 
