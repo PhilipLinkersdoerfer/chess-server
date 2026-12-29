@@ -48,9 +48,26 @@ void initBoard(piece board[8][8]) {
     }
 }
 
+void movePiece(piece board[8][8], const char *from, const char *to) {
+    int row_from = '8' - from[1];
+    int column_from = from[0] - 'a';
+
+    int row_to = '8' - to[1];
+    int column_to = to[0] - 'a';
+
+    piece movingPiece = board[row_from][column_from];
+
+    board[row_from][column_from] = empty;
+    board[row_to][column_to] = movingPiece;
+}
+
 int main(void) {
     piece board[8][8];
     initBoard(board);
+
+    printBoard(board);
+
+    movePiece(board, "e2", "e4");
 
     printBoard(board);
 
