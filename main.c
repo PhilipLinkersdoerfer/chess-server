@@ -17,18 +17,42 @@ enum Pieces {
     Bking
 };
 
+const char *visual[13] = {".", "P", "R", "N", "B", "Q", "K", "p", "r", "n", "b", "q", "k"};
+
 typedef enum Pieces piece;
 
+void printBoard(piece board[8][8]) {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            printf(" %s ", visual[board[i][j]]);
+        }
+        printf("\n");
+    }
+}
+
+void initBoard(piece board[8][8]) {
+    // for conversion into chess notation: ['8' - row][column - 'a']
+    piece start[8][8] = {{Brook, Bknight, Bbishop, Bqueen, Bking, Bbishop, Bknight, Brook},
+                         {Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn, Bpawn},
+                         {empty, empty, empty, empty, empty, empty, empty, empty},
+                         {empty, empty, empty, empty, empty, empty, empty, empty},
+                         {empty, empty, empty, empty, empty, empty, empty, empty},
+                         {empty, empty, empty, empty, empty, empty, empty, empty},
+                         {Wpawn, Wpawn, Wpawn, Wpawn, Wpawn, Wpawn, Wpawn, Wpawn},
+                         {Wrook, Wknight, Wbishop, Wqueen, Wking, Wbishop, Wknight, Wrook}};
+
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            board[i][j] = start[i][j];
+        }
+    }
+}
+
 int main(void) {
-    piece board[8][8] = {
-        {Brook, Bknight, Bbishop, Bqueen, Bking, Bbishop, Bknight, Brook},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {empty, empty, empty, empty, empty, empty, empty, empty},
-        {Wrook, Wknight, Wbishop, Wqueen, Wking, Wbishop, Wknight, Wrook}};
+    piece board[8][8];
+    initBoard(board);
+
+    printBoard(board);
 
     return 0;
 }
