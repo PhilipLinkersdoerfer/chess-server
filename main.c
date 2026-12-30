@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -23,18 +24,29 @@ const char *visual[13] = {".", "P", "R", "N", "B", "Q", "K", "p", "r", "n", "b",
 typedef enum Pieces piece;
 
 void printBoard(piece board[8][8]) {
+
+    // nested for loop to print the visual representation of each piece currently on that field
     for (int i = 0; i < 8; i++) {
-        printf("%d ", 8 - i);
+        printf("%d ", 8 - i); // row numeration with numbers 8 to 1
         for (int j = 0; j < 8; j++) {
             printf(" %s ", visual[board[i][j]]);
         }
         printf("\n");
     }
+
+    // column numeration with letters a to h
     printf("  "); // 2 whitespaces to fill the bottom left blank space of between the row and column numeration
     for (char c = 'a'; c <= 'h'; c++) {
         printf(" %c ", c);
     }
-    printf("\n\n");
+
+    // visual seperation
+    printf("\n");
+    printf("--");
+    for (int i = 0; i < 8; i++) {
+        printf("---");
+    }
+    printf("\n");
 }
 
 void initBoard(piece board[8][8]) {
@@ -54,18 +66,39 @@ void initBoard(piece board[8][8]) {
     }
 }
 
-void movePiece(piece board[8][8], const char *from, const char *to) {
-    // for conversion into chess notation: ['8' - row][column - 'a']
+bool isOnBoard(int row_from, int column_from, int row_to, int column_to) {
+    if (row_from < 0 || row_from > 8)
+        return false;
+    if (column_from < 0 || column_from > 8)
+        return false;
+    if (row_to < 0 || row_to > 8)
+        return false;
+    if (column_to < 0 || column_to > 8)
+        return false;
+    return true;
+}
+
+bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+    if (!isOnBoard(row_from, column_from, row_to, column_to))
+        return false;
+    return true;
+}
+
+bool movePiece(piece board[8][8], const char *from, const char *to) {
+    // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
     int column_from = from[0] - 'a';
-
     int row_to = '8' - to[1];
     int column_to = to[0] - 'a';
+
+    if (!isMoveValid(board, row_from, column_from, row_to, column_to))
+        return false;
 
     piece movingPiece = board[row_from][column_from];
 
     board[row_from][column_from] = empty;
     board[row_to][column_to] = movingPiece;
+    return true;
 }
 
 int main(void) {
@@ -80,8 +113,9 @@ int main(void) {
         int scanReturn = scanf("%2s %2s", from, to);
         if (!strcmp(from, "00") || !strcmp(to, "00") || scanReturn != 2)
             break;
-
-        movePiece(board, from, to);
+        if (!movePiece(board, from, to)) {
+            printf("Invalid move!\n");
+        }
         printBoard(board);
     }
 
