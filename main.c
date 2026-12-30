@@ -78,8 +78,14 @@ bool isOnBoard(int row_from, int column_from, int row_to, int column_to) {
     return true;
 }
 
+bool isEmpty(piece board[8][8], int row, int column) {
+    return (board[row][column] == empty);
+}
+
 bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
     if (!isOnBoard(row_from, column_from, row_to, column_to))
+        return false;
+    if (isEmpty(board, row_from, column_from))
         return false;
     return true;
 }
