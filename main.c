@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 // 6 white 6 black 1 empty = 13 types of pieces a field can hold
 enum Pieces {
@@ -70,12 +71,19 @@ void movePiece(piece board[8][8], const char *from, const char *to) {
 int main(void) {
     piece board[8][8];
     initBoard(board);
-
     printBoard(board);
 
-    movePiece(board, "e2", "e4");
+    // game loop
+    for (;;) {
+        printf("Please enter a move: ");
+        char from[3], to[3];
+        int scanReturn = scanf("%2s %2s", from, to);
+        if (!strcmp(from, "00") || !strcmp(to, "00") || scanReturn != 2)
+            break;
 
-    printBoard(board);
+        movePiece(board, from, to);
+        printBoard(board);
+    }
 
     return 0;
 }
