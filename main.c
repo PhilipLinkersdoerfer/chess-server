@@ -82,17 +82,35 @@ bool isEmpty(piece board[8][8], int row, int column) {
     return (board[row][column] == empty);
 }
 
-bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+// check wether the referenced piece belongs to white
+bool isWhite(piece p) {
+    return (Wpawn <= p && p <= Wking);
+}
+
+bool isWhitesTurn(int moveCounter) {
+    return (moveCounter % 2 == 0);
+}
+
+bool isCorrectTurn(piece board[8][8], int row_from, int column_from, int moveCounter) {
+    bool whitesTurn = isWhitesTurn(moveCounter);
+    return (whitesTurn == isWhite(board[row_from][column_from]));
+}
+
+bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
     // check if the used indices are out of bounds
     if (!isOnBoard(row_from, column_from, row_to, column_to))
         return false;
     // check if the content of "from" is currently empty
     if (isEmpty(board, row_from, column_from))
         return false;
+    // check if it is the turn of the color that made a move
+    if (!isCorrectTurn(board, row_from, column_from, moveCounter)) {
+        return false;
+    }
     return true;
 }
 
-bool movePiece(piece board[8][8], const char *from, const char *to) {
+bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
     // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
     int column_from = from[0] - 'a';
@@ -100,24 +118,30 @@ bool movePiece(piece board[8][8], const char *from, const char *to) {
     int column_to = to[0] - 'a';
 
     // check if there is an issue with the move
-    if (!isMoveValid(board, row_from, column_from, row_to, column_to))
+    if (!isMoveValid(board, row_from, column_from, row_to, column_to, *moveCounter))
         return false;
 
     // move the piece of square "from" to square "to" and empty the content of square "from"
     piece movingPiece = board[row_from][column_from];
     board[row_from][column_from] = empty;
     board[row_to][column_to] = movingPiece;
+    (*moveCounter)++;
     return true;
 }
 
 // plays one turn, returns false when the game should end
-bool playTurn(piece board[8][8]) {
-    printf("Please enter a move: ");
+bool playTurn(piece board[8][8], int *moveCounter) {
+    bool whitesTurn = isWhitesTurn(*moveCounter);
+    if (whitesTurn)
+        printf("White, ");
+    else
+        printf("Black, ");
+    printf("enter a move: ");
     char from[3], to[3];
     int scanReturn = scanf("%2s %2s", from, to);
     if (scanReturn != 2 || !strcmp(from, "00") || !strcmp(to, "00"))
         return false;
-    if (!movePiece(board, from, to)) {
+    if (!movePiece(board, from, to, moveCounter)) {
         printf("Invalid move!\n");
         return true;
     }
@@ -132,7 +156,8 @@ int main(void) {
     initBoard(board);
     printBoard(board);
 
-    while (playTurn(board))
+    int moveCounter = 0;
+    while (playTurn(board, &moveCounter))
         ;
 
     return 0;
