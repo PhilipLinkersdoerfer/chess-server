@@ -67,13 +67,13 @@ void initBoard(piece board[8][8]) {
 }
 
 bool isOnBoard(int row_from, int column_from, int row_to, int column_to) {
-    if (row_from < 0 || row_from > 8)
+    if (row_from < 0 || row_from > 7)
         return false;
-    if (column_from < 0 || column_from > 8)
+    if (column_from < 0 || column_from > 7)
         return false;
-    if (row_to < 0 || row_to > 8)
+    if (row_to < 0 || row_to > 7)
         return false;
-    if (column_to < 0 || column_to > 8)
+    if (column_to < 0 || column_to > 7)
         return false;
     return true;
 }
@@ -111,10 +111,11 @@ int main(void) {
         printf("Please enter a move: ");
         char from[3], to[3];
         int scanReturn = scanf("%2s %2s", from, to);
-        if (!strcmp(from, "00") || !strcmp(to, "00") || scanReturn != 2)
+        if (scanReturn != 2 || !strcmp(from, "00") || !strcmp(to, "00"))
             break;
         if (!movePiece(board, from, to)) {
             printf("Invalid move!\n");
+            continue;
         }
         printBoard(board);
     }
