@@ -96,6 +96,10 @@ bool isCorrectTurn(piece board[8][8], int row_from, int column_from, int moveCou
     return (whitesTurn == isWhite(board[row_from][column_from]));
 }
 
+bool isCapturingOwnPiece(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+    return (isWhite(board[row_from][column_from]) == isWhite(board[row_to][column_to]) && !isEmpty(board, row_to, column_to));
+}
+
 bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
     // check if the used indices are out of bounds
     if (!isOnBoard(row_from, column_from, row_to, column_to))
@@ -104,9 +108,11 @@ bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, i
     if (isEmpty(board, row_from, column_from))
         return false;
     // check if it is the turn of the color that made a move
-    if (!isCorrectTurn(board, row_from, column_from, moveCounter)) {
+    if (!isCorrectTurn(board, row_from, column_from, moveCounter))
         return false;
-    }
+    // check if the moving piece is capturing a piece of the same color
+    if (isCapturingOwnPiece(board, row_from, column_from, row_to, column_to))
+        return false;
     return true;
 }
 
