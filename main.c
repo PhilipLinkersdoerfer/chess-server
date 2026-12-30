@@ -100,6 +100,22 @@ bool isCapturingOwnPiece(piece board[8][8], int row_from, int column_from, int r
     return (isWhite(board[row_from][column_from]) == isWhite(board[row_to][column_to]) && !isEmpty(board, row_to, column_to));
 }
 
+bool isRookMoveValid(int row_from, int column_from, int row_to, int column_to) {
+    return (row_from == row_to || column_from == column_to);
+}
+
+bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+    piece p = board[row_from][column_from];
+    switch (p) {
+    case Wrook:
+    case Brook:
+        return isRookMoveValid(row_from, column_from, row_to, column_to);
+
+    default:
+        return true;
+    }
+}
+
 bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
     // check if the used indices are out of bounds
     if (!isOnBoard(row_from, column_from, row_to, column_to))
@@ -112,6 +128,9 @@ bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, i
         return false;
     // check if the moving piece is capturing a piece of the same color
     if (isCapturingOwnPiece(board, row_from, column_from, row_to, column_to))
+        return false;
+    // check wether the moving piece is following the chess rules for that piece
+    if (!isPieceMoveValid(board, row_from, column_from, row_to, column_to))
         return false;
     return true;
 }
