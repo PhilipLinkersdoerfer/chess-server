@@ -205,6 +205,52 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     }
 }
 
+void findKing(piece board[8][8], bool white, int *row, int *column) {
+    piece relevantKing = white ? Wking : Bking;
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (board[i][j] == relevantKing) {
+                *row = i;
+                *column = j;
+                return;
+            }
+        }
+    }
+}
+
+bool isInCheck(piece board[8][8], bool white) {
+    int king_row;
+    int king_column;
+    findKing(board, white, &king_row, &king_column);
+
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (board[i][j] == empty)
+                continue;
+            if (white == isWhite(board[i][j]))
+                continue;
+            if (isPieceMoveValid(board, i, j, king_row, king_column))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool leavesKingInCheck(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+    piece from_piece = board[row_from][column_from];
+    piece to_piece = board[row_to][column_to];
+    board[row_from][column_from] = empty;
+    board[row_to][column_to] = from_piece;
+
+    bool white = isWhite(from_piece);
+    bool result = isInCheck(board, white);
+
+    board[row_from][column_from] = from_piece;
+    board[row_to][column_to] = to_piece;
+
+    return result;
+}
+
 bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
     // check if the used indices are out of bounds
     if (!isOnBoard(row_from, column_from, row_to, column_to))
@@ -220,6 +266,9 @@ bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, i
         return false;
     // check wether the moving piece is following the chess rules for that piece
     if (!isPieceMoveValid(board, row_from, column_from, row_to, column_to))
+        return false;
+    // check wether this moves leaves the king in a check
+    if (leavesKingInCheck(board, row_from, column_from, row_to, column_to))
         return false;
     return true;
 }
@@ -254,37 +303,6 @@ piece askPromotion(bool whitesTurn) {
         printf("Invalid promotion argument!\n");
         return askPromotion(whitesTurn);
     }
-}
-
-void findKing(piece board[8][8], bool white, int *row, int *column) {
-    piece relevantKing = white ? Wking : Bking;
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 8; j++) {
-            if (board[i][j] == relevantKing) {
-                *row = i;
-                *column = j;
-                return;
-            }
-        }
-    }
-}
-
-bool isInCheck(piece board[8][8], bool white) {
-    int king_row;
-    int king_column;
-    findKing(board, white, &king_row, &king_column);
-
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 8; j++) {
-            if (board[i][j] == empty)
-                continue;
-            if (white == isWhite(board[i][j]))
-                continue;
-            if (isPieceMoveValid(board, i, j, king_row, king_column))
-                return true;
-        }
-    }
-    return false;
 }
 
 bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
