@@ -201,7 +201,7 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     case Bpawn:
         return isPawnMoveValid(board, row_from, column_from, row_to, column_to);
     default:
-        return true;
+        return false;
     }
 }
 
@@ -269,6 +269,24 @@ void findKing(piece board[8][8], bool white, int *row, int *column) {
     }
 }
 
+bool isInCheck(piece board[8][8], bool white) {
+    int king_row;
+    int king_column;
+    findKing(board, white, &king_row, &king_column);
+
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (board[i][j] == empty)
+                continue;
+            if (white == isWhite(board[i][j]))
+                continue;
+            if (isPieceMoveValid(board, i, j, king_row, king_column))
+                return true;
+        }
+    }
+    return false;
+}
+
 bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
     // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
@@ -315,6 +333,8 @@ bool playTurn(piece board[8][8], int *moveCounter) {
         return true;
     }
     printBoard(board);
+    if (isInCheck(board, !whitesTurn))
+        printf("Check! ");
     return true;
 }
 
