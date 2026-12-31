@@ -300,28 +300,6 @@ bool leavesKingInCheck(piece board[8][8], int row_from, int column_from, int row
     return result;
 }
 
-bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
-    // check if the used indices are out of bounds
-    if (!isOnBoard(row_from, column_from, row_to, column_to))
-        return false;
-    // check if the content of "from" is currently empty
-    if (isEmpty(board, row_from, column_from))
-        return false;
-    // check if it is the turn of the color that made a move
-    if (!isCorrectTurn(board, row_from, column_from, moveCounter))
-        return false;
-    // check if the moving piece is capturing a piece of the same color
-    if (isCapturingOwnPiece(board, row_from, column_from, row_to, column_to))
-        return false;
-    // check wether the moving piece is following the chess rules for that piece
-    if (!isPieceMoveValid(board, row_from, column_from, row_to, column_to))
-        return false;
-    // check wether this moves leaves the king in a check
-    if (leavesKingInCheck(board, row_from, column_from, row_to, column_to))
-        return false;
-    return true;
-}
-
 moveResult checkMove(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
     // check if the used indices are out of bounds
     if (!isOnBoard(row_from, column_from, row_to, column_to))
@@ -405,7 +383,7 @@ bool hasLegalMove(piece board[8][8], int moveCounter) {
         for (int column_from = 0; column_from < 8; column_from++) {
             for (int row_to = 0; row_to < 8; row_to++) {
                 for (int column_to = 0; column_to < 8; column_to++) {
-                    if (isMoveValid(board, row_from, column_from, row_to, column_to, moveCounter))
+                    if (checkMove(board, row_from, column_from, row_to, column_to, moveCounter) == moveOk)
                         return true;
                 }
             }
@@ -448,9 +426,7 @@ bool playTurn(piece board[8][8], int *moveCounter) {
             return false;
         }
     } else {
-        if (hasLegalMove(board, *moveCounter)) {
-            ;
-        } else {
+        if (!hasLegalMove(board, *moveCounter)) {
             printf("Stalemate!\n");
             return false;
         }
