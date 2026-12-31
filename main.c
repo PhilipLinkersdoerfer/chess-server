@@ -256,6 +256,19 @@ piece askPromotion(bool whitesTurn) {
     }
 }
 
+void findKing(piece board[8][8], bool white, int *row, int *column) {
+    piece relevantKing = white ? Wking : Bking;
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (board[i][j] == relevantKing) {
+                *row = i;
+                *column = j;
+                return;
+            }
+        }
+    }
+}
+
 bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
     // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
