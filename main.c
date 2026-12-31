@@ -102,11 +102,26 @@ bool isCapturingOwnPiece(piece board[8][8], int row_from, int column_from, int r
 }
 
 bool isRookMoveValid(int row_from, int column_from, int row_to, int column_to) {
-    return (row_from == row_to || column_from == column_to);
+    return (row_from == row_to ||
+            column_from == column_to);
 }
 
 bool isBishopMoveValid(int row_from, int column_from, int row_to, int column_to) {
-    return (abs(row_from - row_to) == abs(column_from - column_to));
+    int row_movement = abs(row_from - row_to);
+    int column_movement = abs(column_from - column_to);
+    return (row_movement == column_movement);
+}
+
+bool isQueenMoveValid(int row_from, int column_from, int row_to, int column_to) {
+    return (isRookMoveValid(row_from, column_from, row_to, column_to) ||
+            isBishopMoveValid(row_from, column_from, row_to, column_to));
+}
+
+bool isKnightMoveValid(int row_from, int column_from, int row_to, int column_to) {
+    int row_movement = abs(row_from - row_to);
+    int column_movement = abs(column_from - column_to);
+    return ((row_movement == 2 && column_movement == 1) ||
+            (row_movement == 1 && column_movement == 2));
 }
 
 bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
@@ -115,10 +130,15 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     case Wrook:
     case Brook:
         return isRookMoveValid(row_from, column_from, row_to, column_to);
-
     case Wbishop:
     case Bbishop:
         return isBishopMoveValid(row_from, column_from, row_to, column_to);
+    case Wqueen:
+    case Bqueen:
+        return isQueenMoveValid(row_from, column_from, row_to, column_to);
+    case Wknight:
+    case Bknight:
+        return isKnightMoveValid(row_from, column_from, row_to, column_to);
     default:
         return true;
     }
