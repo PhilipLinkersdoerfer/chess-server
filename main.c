@@ -22,6 +22,7 @@ enum Pieces {
     Bking
 };
 
+// This is an unnecessary comment
 const char *visual[13] = {".", "P", "R", "N", "B", "Q", "K", "p", "r", "n", "b", "q", "k"};
 
 typedef enum Pieces piece;
