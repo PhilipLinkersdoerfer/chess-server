@@ -327,6 +327,20 @@ bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCou
     return true;
 }
 
+bool hasLegalMove(piece board[8][8], int moveCounter) {
+    for (int row_from = 0; row_from < 8; row_from++) {
+        for (int column_from = 0; column_from < 8; column_from++) {
+            for (int row_to = 0; row_to < 8; row_to++) {
+                for (int column_to = 0; column_to < 8; column_to++) {
+                    if (isMoveValid(board, row_from, column_from, row_to, column_to, moveCounter))
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 // plays one turn, returns false when the game should end
 bool playTurn(piece board[8][8], int *moveCounter) {
     bool whitesTurn = isWhitesTurn(*moveCounter);
@@ -351,8 +365,21 @@ bool playTurn(piece board[8][8], int *moveCounter) {
         return true;
     }
     printBoard(board);
-    if (isInCheck(board, !whitesTurn))
-        printf("Check! ");
+    if (isInCheck(board, !whitesTurn)) {
+        if (hasLegalMove(board, *moveCounter)) {
+            printf("Check! ");
+        } else {
+            printf("Checkmate! %s won!\n", whitesTurn ? "White" : "Black");
+            return false;
+        }
+    } else {
+        if (hasLegalMove(board, *moveCounter)) {
+            ;
+        } else {
+            printf("Stalemate!\n");
+            return false;
+        }
+    }
     return true;
 }
 
