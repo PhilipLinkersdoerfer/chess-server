@@ -95,7 +95,7 @@ void printBoard(piece board[8][8]) {
         printf(" %c ", c);
     }
 
-    // visual seperation
+    // visual separation
     printf("\n");
     printf("--");
     for (int i = 0; i < 8; i++) {
@@ -138,7 +138,7 @@ bool isEmpty(piece board[8][8], int row, int column) {
     return (board[row][column] == empty);
 }
 
-// check wether the referenced piece belongs to white
+// check wheter the referenced piece belongs to white
 bool isWhite(piece p) {
     return (Wpawn <= p && p <= Wking);
 }
@@ -290,6 +290,7 @@ bool isInCheck(piece board[8][8], bool white) {
     return false;
 }
 
+// plays the move on the real board, checks if checks exist, and then takes it back
 bool leavesKingInCheck(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
     piece from_piece = board[row_from][column_from];
     piece to_piece = board[row_to][column_to];
@@ -318,10 +319,10 @@ moveResult checkMove(piece board[8][8], int row_from, int column_from, int row_t
     // check if the moving piece is capturing a piece of the same color
     if (isCapturingOwnPiece(board, row_from, column_from, row_to, column_to))
         return capturingOwnPiece;
-    // check wether the moving piece is following the chess rules for that piece
+    // check wheter the moving piece is following the chess rules for that piece
     if (!isPieceMoveValid(board, row_from, column_from, row_to, column_to))
         return violatesPieceRules;
-    // check wether this moves leaves the king in a check
+    // check wheter this moves leaves the king in a check
     if (leavesKingInCheck(board, row_from, column_from, row_to, column_to))
         return leavingKingInCheck;
     return moveOk;
@@ -424,6 +425,7 @@ bool playTurn(piece board[8][8], int *moveCounter) {
     }
     clearScreen();
     printBoard(board);
+    printf("Last move: %s %s\n", from, to);
     if (isInCheck(board, !whitesTurn)) {
         if (hasLegalMove(board, *moveCounter)) {
             printf("Check! ");
@@ -443,11 +445,12 @@ bool playTurn(piece board[8][8], int *moveCounter) {
 int main(void) {
     // initialization of array that represents the board
     piece board[8][8];
-    // initialize the board in the standard chess starting postion
+    // initialize the board in the standard chess starting position
     initBoard(board);
     clearScreen();
     printBoard(board);
 
+    // counts single moves, so even means it is whites turn
     int moveCounter = 0;
     while (playTurn(board, &moveCounter))
         ;
