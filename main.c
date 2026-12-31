@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -223,6 +224,38 @@ bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, i
     return true;
 }
 
+bool isPromotion(piece p, int row_to) {
+    return ((p == Bpawn || p == Wpawn) && (row_to == 7 || row_to == 0));
+}
+
+piece askPromotion(bool whitesTurn) {
+    printf("Promote to (Q, R, B, N): ");
+
+    char choice, line[100], extra;
+    if (fgets(line, sizeof(line), stdin) == NULL) {
+        return whitesTurn ? Wqueen : Bqueen;
+    }
+
+    if (sscanf(line, " %c %c", &choice, &extra) != 1) {
+        printf("Invalid promotion input!\n");
+        return askPromotion(whitesTurn);
+    }
+
+    switch (toupper(choice)) {
+    case 'R':
+        return whitesTurn ? Wrook : Brook;
+    case 'B':
+        return whitesTurn ? Wbishop : Bbishop;
+    case 'N':
+        return whitesTurn ? Wknight : Bknight;
+    case 'Q':
+        return whitesTurn ? Wqueen : Bqueen;
+    default:
+        printf("Invalid promotion argument!\n");
+        return askPromotion(whitesTurn);
+    }
+}
+
 bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
     // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
@@ -234,8 +267,11 @@ bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCou
     if (!isMoveValid(board, row_from, column_from, row_to, column_to, *moveCounter))
         return false;
 
-    // move the piece of square "from" to square "to" and empty the content of square "from"
     piece movingPiece = board[row_from][column_from];
+    if (isPromotion(movingPiece, row_to))
+        movingPiece = askPromotion(isWhitesTurn(*moveCounter));
+
+    // move the piece of square "from" to square "to" and empty the content of square "from"
     board[row_from][column_from] = empty;
     board[row_to][column_to] = movingPiece;
     (*moveCounter)++;
@@ -250,9 +286,16 @@ bool playTurn(piece board[8][8], int *moveCounter) {
     else
         printf("Black, ");
     printf("enter a move: ");
-    char from[3], to[3];
-    int scanReturn = scanf("%2s %2s", from, to);
-    if (scanReturn != 2 || !strcmp(from, "00") || !strcmp(to, "00"))
+
+    char line[100], from[3], to[3], extra;
+    if (fgets(line, sizeof(line), stdin) == NULL)
+        return false;
+    int scanReturn = sscanf(line, "%2s %2s %c", from, to, &extra);
+    if (scanReturn != 2) {
+        printf("Invalid move input!\n");
+        return true;
+    }
+    if (!strcmp(from, "00") || !strcmp(to, "00"))
         return false;
     if (!movePiece(board, from, to, moveCounter)) {
         printf("Invalid move!\n");
