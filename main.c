@@ -26,6 +26,46 @@ const char *visual[13] = {".", "P", "R", "N", "B", "Q", "K", "p", "r", "n", "b",
 
 typedef enum Pieces piece;
 
+// user feedback options after an move input
+enum MoveResults {
+    moveOk,
+    notOnBoard,
+    fromIsEmpty,
+    wrongTurn,
+    capturingOwnPiece,
+    violatesPieceRules,
+    leavingKingInCheck
+};
+
+typedef enum MoveResults moveResult;
+
+void printMoveError(moveResult error, const char *from, const char *to) {
+    printf("The move %s %s is illegal! ", from, to);
+    switch (error) {
+    case notOnBoard:
+        printf("It contains a space that is not on the board!");
+        break;
+    case fromIsEmpty:
+        printf("The square %s is empty!", from);
+        break;
+    case wrongTurn:
+        printf("The moved piece's color does not match the turn!");
+        break;
+    case capturingOwnPiece:
+        printf("It is capturing an allied piece on %s!", to);
+        break;
+    case violatesPieceRules:
+        printf("It is violating the pieces moving rules!");
+        break;
+    case leavingKingInCheck:
+        printf("It is leaving the king in a check!");
+        break;
+    default:
+        break;
+    }
+    printf("\n");
+}
+
 void printBoard(piece board[8][8]) {
     // nested for loop to print the visual representation of each piece currently on that field
     for (int i = 0; i < 8; i++) {
@@ -282,6 +322,28 @@ bool isMoveValid(piece board[8][8], int row_from, int column_from, int row_to, i
     return true;
 }
 
+moveResult checkMove(piece board[8][8], int row_from, int column_from, int row_to, int column_to, int moveCounter) {
+    // check if the used indices are out of bounds
+    if (!isOnBoard(row_from, column_from, row_to, column_to))
+        return notOnBoard;
+    // check if the content of "from" is currently empty
+    if (isEmpty(board, row_from, column_from))
+        return fromIsEmpty;
+    // check if it is the turn of the color that made a move
+    if (!isCorrectTurn(board, row_from, column_from, moveCounter))
+        return wrongTurn;
+    // check if the moving piece is capturing a piece of the same color
+    if (isCapturingOwnPiece(board, row_from, column_from, row_to, column_to))
+        return capturingOwnPiece;
+    // check wether the moving piece is following the chess rules for that piece
+    if (!isPieceMoveValid(board, row_from, column_from, row_to, column_to))
+        return violatesPieceRules;
+    // check wether this moves leaves the king in a check
+    if (leavesKingInCheck(board, row_from, column_from, row_to, column_to))
+        return leavingKingInCheck;
+    return moveOk;
+}
+
 bool isPromotion(piece p, int row_to) {
     return ((p == Bpawn || p == Wpawn) && (row_to == 7 || row_to == 0));
 }
@@ -314,7 +376,7 @@ piece askPromotion(bool whitesTurn) {
     }
 }
 
-bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
+moveResult movePiece(piece board[8][8], const char *from, const char *to, int *moveCounter) {
     // conversion from chess notation into array indices: ['8' - row][column - 'a']
     int row_from = '8' - from[1];
     int column_from = from[0] - 'a';
@@ -322,8 +384,10 @@ bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCou
     int column_to = to[0] - 'a';
 
     // check if there is an issue with the move
-    if (!isMoveValid(board, row_from, column_from, row_to, column_to, *moveCounter))
-        return false;
+    moveResult result = checkMove(board, row_from, column_from, row_to, column_to, *moveCounter);
+    if (result != moveOk) {
+        return result;
+    }
 
     piece movingPiece = board[row_from][column_from];
     if (isPromotion(movingPiece, row_to))
@@ -333,7 +397,7 @@ bool movePiece(piece board[8][8], const char *from, const char *to, int *moveCou
     board[row_from][column_from] = empty;
     board[row_to][column_to] = movingPiece;
     (*moveCounter)++;
-    return true;
+    return result;
 }
 
 bool hasLegalMove(piece board[8][8], int moveCounter) {
@@ -352,6 +416,7 @@ bool hasLegalMove(piece board[8][8], int moveCounter) {
 
 // plays one turn, returns false when the game should end
 bool playTurn(piece board[8][8], int *moveCounter) {
+    printf("(%d) ", (*moveCounter / 2) + 1);
     bool whitesTurn = isWhitesTurn(*moveCounter);
     if (whitesTurn)
         printf("White, ");
@@ -364,13 +429,14 @@ bool playTurn(piece board[8][8], int *moveCounter) {
         return false;
     int scanReturn = sscanf(line, "%2s %2s %c", from, to, &extra);
     if (scanReturn != 2) {
-        printf("Invalid move input!\n");
+        printf("Invalid move input format!\n");
         return true;
     }
     if (!strcmp(from, "00") || !strcmp(to, "00"))
         return false;
-    if (!movePiece(board, from, to, moveCounter)) {
-        printf("Invalid move!\n");
+    moveResult result = movePiece(board, from, to, moveCounter);
+    if (result != moveOk) {
+        printMoveError(result, from, to);
         return true;
     }
     printBoard(board);
