@@ -22,7 +22,6 @@ enum Pieces {
     Bking
 };
 
-// This is an unnecessary comment
 const char *visual[13] = {".", "P", "R", "N", "B", "Q", "K", "p", "r", "n", "b", "q", "k"};
 
 typedef enum Pieces piece;
@@ -67,6 +66,19 @@ void printMoveError(moveResult error, const char *from, const char *to) {
     printf("\n");
 }
 
+bool readLine(char *line, int size) {
+    if (fgets(line, size, stdin) == NULL)
+        return false;
+    if (!isatty(STDIN_FILENO))
+        printf("%s", line);
+    return true;
+}
+
+void clearScreen(void) {
+    if (isatty(STDOUT_FILENO))
+        printf("\033[H\033[2J\033[3J");
+}
+
 void printBoard(piece board[8][8]) {
     // nested for loop to print the visual representation of each piece currently on that field
     for (int i = 0; i < 8; i++) {
@@ -90,14 +102,6 @@ void printBoard(piece board[8][8]) {
         printf("---");
     }
     printf("\n");
-}
-
-bool readLine(char *line, int size) {
-    if (fgets(line, size, stdin) == NULL)
-        return false;
-    if (!isatty(STDIN_FILENO))
-        printf("%s", line);
-    return true;
 }
 
 void initBoard(piece board[8][8]) {
@@ -418,6 +422,7 @@ bool playTurn(piece board[8][8], int *moveCounter) {
         printMoveError(result, from, to);
         return true;
     }
+    clearScreen();
     printBoard(board);
     if (isInCheck(board, !whitesTurn)) {
         if (hasLegalMove(board, *moveCounter)) {
@@ -440,6 +445,7 @@ int main(void) {
     piece board[8][8];
     // initialize the board in the standard chess starting postion
     initBoard(board);
+    clearScreen();
     printBoard(board);
 
     int moveCounter = 0;
