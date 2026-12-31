@@ -155,6 +155,29 @@ bool isPathClear(piece board[8][8], int row_from, int column_from, int row_to, i
     return true;
 }
 
+bool isPawnMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
+    bool isPawnWhite = isWhite(board[row_from][column_from]);
+    int expectedDirection = isPawnWhite ? -1 : 1;
+    int startingLine = isPawnWhite ? 6 : 1;
+
+    int signed_row_movement = row_to - row_from;
+    int column_movement = abs(column_from - column_to);
+
+    // Case 1: pawn is moving one step in the correct direction and there is no piece in the way
+    if (signed_row_movement == expectedDirection && column_movement == 0 && board[row_to][column_to] == empty)
+        return true;
+
+    // Case 2: the pawn is on the starting line and moves two steps in the right direction and there is no piece in the way
+    if (row_from == startingLine && signed_row_movement == 2 * expectedDirection && column_movement == 0 && board[row_from + expectedDirection][column_from] == empty && board[row_to][column_to] == empty)
+        return true;
+
+    // Case 3: the pawn is moving one step in the right row direction and one step in the column direction and is capturing an enemy piece
+    if (signed_row_movement == expectedDirection && column_movement == 1 && !isEmpty(board, row_to, column_to))
+        return true;
+
+    return false;
+}
+
 bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
     piece p = board[row_from][column_from];
     switch (p) {
@@ -173,6 +196,9 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     case Wking:
     case Bking:
         return isKingMoveValid(row_from, column_from, row_to, column_to);
+    case Wpawn:
+    case Bpawn:
+        return isPawnMoveValid(board, row_from, column_from, row_to, column_to);
     default:
         return true;
     }
