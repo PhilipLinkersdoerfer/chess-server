@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 // 6 white 6 black 1 empty = 13 types of pieces a field can hold
 enum Pieces {
@@ -48,6 +49,14 @@ void printBoard(piece board[8][8]) {
         printf("---");
     }
     printf("\n");
+}
+
+bool readLine(char *line, int size) {
+    if (fgets(line, size, stdin) == NULL)
+        return false;
+    if (!isatty(STDIN_FILENO))
+        printf("%s", line);
+    return true;
 }
 
 void initBoard(piece board[8][8]) {
@@ -281,7 +290,7 @@ piece askPromotion(bool whitesTurn) {
     printf("Promote to (Q, R, B, N): ");
 
     char choice, line[100], extra;
-    if (fgets(line, sizeof(line), stdin) == NULL) {
+    if (!readLine(line, sizeof(line))) {
         return whitesTurn ? Wqueen : Bqueen;
     }
 
@@ -351,7 +360,7 @@ bool playTurn(piece board[8][8], int *moveCounter) {
     printf("enter a move: ");
 
     char line[100], from[3], to[3], extra;
-    if (fgets(line, sizeof(line), stdin) == NULL)
+    if (!readLine(line, sizeof(line)))
         return false;
     int scanReturn = sscanf(line, "%2s %2s %c", from, to, &extra);
     if (scanReturn != 2) {
