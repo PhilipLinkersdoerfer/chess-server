@@ -1,0 +1,16 @@
+e2 e5
+e7 e5
+d2-d4
+z9 e4
+a1 a3
+e2 e4
+d7 d5
+e4 d5
+d8 d5
+b1 c3
+d5 e5
+a2 a3
+f1 e2
+a7 a6
+e2 d3
+00 00
