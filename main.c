@@ -124,6 +124,12 @@ bool isKnightMoveValid(int row_from, int column_from, int row_to, int column_to)
             (row_movement == 1 && column_movement == 2));
 }
 
+bool isKingMoveValid(int row_from, int column_from, int row_to, int column_to) {
+    int row_movement = abs(row_from - row_to);
+    int column_movement = abs(column_from - column_to);
+    return (row_movement <= 1 && column_movement <= 1);
+}
+
 bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
     piece p = board[row_from][column_from];
     switch (p) {
@@ -139,6 +145,9 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     case Wknight:
     case Bknight:
         return isKnightMoveValid(row_from, column_from, row_to, column_to);
+    case Wking:
+    case Bking:
+        return isKingMoveValid(row_from, column_from, row_to, column_to);
     default:
         return true;
     }
