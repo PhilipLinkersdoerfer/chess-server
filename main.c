@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 // 6 white 6 black 1 empty = 13 types of pieces a field can hold
@@ -104,6 +105,10 @@ bool isRookMoveValid(int row_from, int column_from, int row_to, int column_to) {
     return (row_from == row_to || column_from == column_to);
 }
 
+bool isBishopMoveValid(int row_from, int column_from, int row_to, int column_to) {
+    return (abs(row_from - row_to) == abs(column_from - column_to));
+}
+
 bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_to, int column_to) {
     piece p = board[row_from][column_from];
     switch (p) {
@@ -111,6 +116,9 @@ bool isPieceMoveValid(piece board[8][8], int row_from, int column_from, int row_
     case Brook:
         return isRookMoveValid(row_from, column_from, row_to, column_to);
 
+    case Wbishop:
+    case Bbishop:
+        return isBishopMoveValid(row_from, column_from, row_to, column_to);
     default:
         return true;
     }
