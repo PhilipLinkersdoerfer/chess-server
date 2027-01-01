@@ -69,8 +69,13 @@ void printMoveError(moveResult error, const char *from, const char *to) {
 bool readLine(char *line, int size) {
     if (fgets(line, size, stdin) == NULL)
         return false;
+    if (strchr(line, '\n') == NULL) {
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF)
+            ;
+    }
     if (!isatty(STDIN_FILENO))
-        printf("%s", line);
+        printf("%s\n", line);
     return true;
 }
 
